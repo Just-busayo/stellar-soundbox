@@ -32,6 +32,74 @@
       padding: .6rem;
     }
 
+    [hidden] {
+      display: none;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      margin: 1.5rem 0 .5rem;
+    }
+
+    .row {
+      display: flex;
+      gap: .5rem;
+    }
+
+    .row label {
+      margin: 0 0 .75rem;
+    }
+
+    .row .grow {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row .asset {
+      flex: 0 0 6.25rem;
+    }
+
+    .qr-box {
+      margin: .75rem 0;
+      padding: .75rem;
+      border: 1px solid #d1d5db;
+      border-radius: .5rem;
+      text-align: center;
+    }
+
+    .qr-code svg {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      margin: 0 auto;
+      border-radius: .25rem;
+    }
+
+    .qr-summary {
+      margin: .75rem 0 .5rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .qr-actions {
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+    }
+
+    .qr-actions a,
+    .qr-actions button {
+      flex: 1;
+      min-width: 0;
+      padding: .5rem;
+    }
+
+    .qr-actions a {
+      text-align: center;
+      color: inherit;
+    }
+
     li {
       padding: .6rem;
       margin: .5rem 0;
@@ -63,6 +131,10 @@
         border-color: #f87171;
         color: #f87171;
       }
+
+      .qr-box {
+        border-color: #374151;
+      }
     }
   </style>
 </head>
@@ -83,6 +155,31 @@
     <button id="start" formnovalidate>Start listening</button>
   </form>
   <p id="status" role="status">Stopped</p>
+  <section aria-labelledby="request-heading">
+    <h2 id="request-heading">Request payment</h2>
+    <form id="request-form">
+      <div class="row">
+        <label class="grow">Amount <input id="request-amount" inputmode="decimal" placeholder="10.00" required></label>
+        <label class="asset">Asset
+          <select id="request-asset">
+            <option value="XLM">XLM</option>
+            <option value="USDC">USDC</option>
+            <option value="EURC">EURC</option>
+          </select>
+        </label>
+      </div>
+      <button id="show-qr" formnovalidate>Show QR code</button>
+    </form>
+    <p id="request-status" role="status"></p>
+    <div id="qr-box" class="qr-box" hidden>
+      <div id="qr-code" class="qr-code"></div>
+      <p id="qr-summary" class="qr-summary"></p>
+      <div class="qr-actions">
+        <a id="qr-link" href="#">Open in wallet</a>
+        <button id="hide-qr" type="button">Hide QR</button>
+      </div>
+    </div>
+  </section>
   <ul id="payments" aria-live="polite"></ul>
   <script type="module" src="./src/app.js"></script>
 </body>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NETWORKS, isValidAccount, toStroops, formatAmount, parsePayment } from '../src/stellar.js';
+import { NETWORKS, isValidAccount, toStroops, formatAmount, parsePayment, buildPayUri } from '../src/stellar.js';
 import { announcement } from '../src/announce.js';
 
 const ME = NETWORKS.testnet.usdcIssuer;
@@ -77,4 +77,43 @@ test('ignores outgoing, failed, self and unrelated records', () => {
 
 test('announces in Pidgin', () => {
   assert.equal(announcement(parsePayment(base, ME), 'pcm'), 'Money don enter. 1,500.5 lumens.');
+});
+
+test('builds SEP-7 pay URI for XLM without asset issuer', () => {
+  const uri = buildPayUri({ destination: ME, amount: '012.5000', asset: 'XLM', network: 'testnet' });
+  assert.ok(uri.startsWith('web+stellar:pay?'));
+  const [, query] = uri.split('?');
+  assert.ok(!query.includes('+'));
+
+  const parsed = new URL(uri);
+  assert.equal(parsed.protocol, 'web+stellar:');
+  assert.equal(parsed.pathname, 'pay');
+  assert.equal(parsed.searchParams.get('destination'), ME);
+  assert.equal(parsed.searchParams.get('amount'), '12.5');
+  assert.equal(parsed.searchParams.get('asset_code'), null);
+  assert.equal(parsed.searchParams.get('asset_issuer'), null);
+  assert.equal(parsed.searchParams.get('network_passphrase'), NETWORKS.testnet.passphrase);
+});
+
+test('builds SEP-7 pay URI for USDC and EURC on both networks', () => {
+  for (const network of ['testnet', 'public']) {
+    for (const [asset, issuerKey] of [['USDC', 'usdcIssuer'], ['EURC', 'eurcIssuer']]) {
+      const uri = buildPayUri({ destination: ME, amount: '1500.25', asset, network });
+      const parsed = new URL(uri);
+      assert.equal(parsed.searchParams.get('destination'), ME);
+      assert.equal(parsed.searchParams.get('amount'), '1500.25');
+      assert.equal(parsed.searchParams.get('asset_code'), asset);
+      assert.equal(parsed.searchParams.get('asset_issuer'), NETWORKS[network][issuerKey]);
+      assert.equal(parsed.searchParams.get('network_passphrase'), NETWORKS[network].passphrase);
+    }
+  }
+});
+
+test('rejects invalid inputs when building SEP-7 pay URI', () => {
+  assert.throws(() => buildPayUri({ destination: 'bad', amount: '10', asset: 'XLM', network: 'testnet' }));
+  assert.throws(() => buildPayUri({ destination: ME, amount: '0', asset: 'XLM', network: 'testnet' }));
+  assert.throws(() => buildPayUri({ destination: ME, amount: '-5', asset: 'XLM', network: 'testnet' }));
+  assert.throws(() => buildPayUri({ destination: ME, amount: '1.12345678', asset: 'XLM', network: 'testnet' }));
+  assert.throws(() => buildPayUri({ destination: ME, amount: '10', asset: 'DOGE', network: 'testnet' }));
+  assert.throws(() => buildPayUri({ destination: ME, amount: '10', asset: 'XLM', network: 'futurenet' }));
 });

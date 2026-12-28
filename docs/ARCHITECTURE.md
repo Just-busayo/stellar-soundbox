@@ -8,10 +8,12 @@ The app is a static page. The browser talks directly to Horizon, Stellar's publi
 |---|---|
 | `index.html` | Page, form and styles |
 | `src/app.js` | Form handling, the live stream, the payment list and speech |
-| `src/stellar.js` | Address check, exact amounts, reading payment records |
+| `src/stellar.js` | Address check, exact amounts, SEP-7 payment URIs, reading payment records |
+| `src/qr.js` | Zero-dependency QR code encoder and SVG path helper |
 | `src/address.js` | Explains address mistakes and clears pasted secret keys |
 | `src/announce.js` | Spoken phrases for each language |
 | `test/stellar.test.js` | Tests for `stellar.js` and `announce.js` |
+| `test/qr.test.js` | Tests for `qr.js` |
 
 ## Payment flow
 1. `app.js` checks the address, including its checksum.

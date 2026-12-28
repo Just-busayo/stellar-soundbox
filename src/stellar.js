@@ -4,11 +4,13 @@
 export const NETWORKS = {
   testnet: {
     horizon: 'https://horizon-testnet.stellar.org',
+    passphrase: 'Test SDF Network ; September 2015',
     usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
     eurcIssuer: 'GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO',
   },
   public: {
     horizon: 'https://horizon.stellar.org',
+    passphrase: 'Public Global Stellar Network ; September 2015',
     usdcIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
     eurcIssuer: 'GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
   },
@@ -51,6 +53,46 @@ export function toStroops(amount) {
 
 function fromStroops(stroops) {
   return `${stroops / 10_000_000n}.${String(stroops % 10_000_000n).padStart(7, '0')}`;
+}
+
+function formatPlainAmount(stroops) {
+  const whole = stroops / 10_000_000n;
+  const frac = String(stroops % 10_000_000n).padStart(7, '0').replace(/0+$/, '');
+  return frac ? `${whole}.${frac}` : `${whole}`;
+}
+
+const ASSET_ISSUERS = {
+  XLM: () => undefined,
+  USDC: (net) => net.usdcIssuer,
+  EURC: (net) => net.eurcIssuer,
+};
+
+/**
+ * Build a SEP-7 `web+stellar:pay` URI for a supported asset and network.
+ * Native XLM omits `asset_code` and `asset_issuer` per SEP-7.
+ */
+export function buildPayUri({ destination, amount, asset = 'XLM', network = 'testnet' }) {
+  if (!isValidAccount(destination)) throw new Error('Invalid destination address');
+  const net = NETWORKS[network];
+  if (!net) throw new Error(`Unknown network: ${network}`);
+
+  const code = String(asset).trim().toUpperCase();
+  const getIssuer = ASSET_ISSUERS[code];
+  if (!getIssuer) throw new Error(`Unsupported asset: ${asset}`);
+
+  const stroops = toStroops(amount);
+  if (stroops <= 0n) throw new Error('Amount must be greater than zero');
+
+  const params = [
+    ['destination', destination],
+    ['amount', formatPlainAmount(stroops)],
+  ];
+  const issuer = getIssuer(net);
+  if (issuer) params.push(['asset_code', code], ['asset_issuer', issuer]);
+  params.push(['network_passphrase', net.passphrase]);
+
+  const query = params.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
+  return `web+stellar:pay?${query}`;
 }
 
 export function formatAmount(amount) {
