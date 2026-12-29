@@ -5,6 +5,7 @@ import { networkName, networkNotice } from './network.js';
 import { formatWhen } from './when.js';
 import { clearSecretKey, explainAddress, explainUnfunded } from './address.js';
 import { loadSettings, saveSettings } from './settings.js';
+import { RATES, speechRate } from './rate.js';
 import { isReleased, toggleReleased } from './released.js';
 import { fetchMemo } from './memo.js';
 import { encodeQr, renderQrSvg } from './qr.js';
@@ -30,12 +31,17 @@ const dropAlert = createDropWatcher({
 for (const [value, { label }] of Object.entries(PHRASES)) {
   $('lang').add(new Option(label, value));
 }
+for (const [value, { label }] of Object.entries(RATES)) {
+  $('rate').add(new Option(label, value));
+}
+$('rate').value = 'normal';
 
 const saved = loadSettings();
 if (saved.account) $('account').value = saved.account;
 if (saved.network) $('network').value = saved.network;
 if (saved.lang) $('lang').value = saved.lang;
 if (saved.minimum !== undefined) $('minimum').value = saved.minimum;
+if (saved.rate) $('rate').value = saved.rate;
 showNetwork();
 
 let theme = saved.theme;
@@ -62,6 +68,7 @@ function saveCurrentSettings() {
     network: $('network').value,
     lang: $('lang').value,
     minimum: $('minimum').value.trim(),
+    rate: $('rate').value,
     theme,
   });
 }
@@ -87,7 +94,10 @@ function showNetwork() {
 
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
-  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  const utterance = new SpeechSynthesisUtterance(text);
+  // Slower speech is easier to catch in a noisy market.
+  utterance.rate = speechRate($('rate').value);
+  speechSynthesis.speak(utterance);
 }
 
 function show(payment, network) {
@@ -171,7 +181,7 @@ $('account').addEventListener('input', () => {
   if (account === '' || isValidAccount(account)) saveCurrentSettings();
 });
 
-for (const id of ['network', 'lang', 'minimum']) {
+for (const id of ['network', 'lang', 'minimum', 'rate']) {
   $(id).addEventListener('input', saveCurrentSettings);
   $(id).addEventListener('change', saveCurrentSettings);
 }

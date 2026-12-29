@@ -1,6 +1,7 @@
 import { NETWORKS, isValidAccount, toStroops } from './stellar.js';
 import { PHRASES } from './announce.js';
 import { looksLikeSecretKey } from './address.js';
+import { RATES } from './rate.js';
 
 export const STORAGE_KEY = 'stellar-soundbox:settings';
 
@@ -47,6 +48,10 @@ export function sanitizeSettings(raw) {
 
   if (raw.theme === 'light' || raw.theme === 'dark') {
     clean.theme = raw.theme;
+  }
+
+  if (typeof raw.rate === 'string' && Object.hasOwn(RATES, raw.rate)) {
+    clean.rate = raw.rate;
   }
 
   return clean;
