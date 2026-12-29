@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NETWORKS } from '../src/stellar.js';
-import { looksLikeSecretKey, clearSecretKey, explainAddress } from '../src/address.js';
+import { looksLikeSecretKey, clearSecretKey, explainAddress, explainUnfunded } from '../src/address.js';
 
 const VALID = NETWORKS.testnet.usdcIssuer;
 const SECRET = 'S' + 'A'.repeat(55); // Right shape, not a real key.
@@ -43,4 +43,14 @@ test('explains each address mistake', () => {
   assert.match(explainAddress(VALID.slice(0, 50)), /56 characters, but this one has 50/);
   assert.match(explainAddress(VALID.toLowerCase()), /capital letters/);
   assert.match(explainAddress(VALID.slice(0, -1) + (VALID.endsWith('A') ? 'B' : 'A')), /typing mistake/);
+});
+
+test('explains how to fund an unfunded account on testnet and mainnet', () => {
+  const testnetMsg = explainUnfunded('testnet');
+  assert.match(testnetMsg, /testnet/i);
+  assert.match(testnetMsg, /Friendbot/i);
+
+  const mainnetMsg = explainUnfunded('public');
+  assert.match(mainnetMsg, /mainnet/i);
+  assert.match(mainnetMsg, /1 XLM/i);
 });

@@ -5,12 +5,14 @@ export const NETWORKS = {
   testnet: {
     horizon: 'https://horizon-testnet.stellar.org',
     passphrase: 'Test SDF Network ; September 2015',
+    explorer: 'https://stellar.expert/explorer/testnet',
     usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
     eurcIssuer: 'GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO',
   },
   public: {
     horizon: 'https://horizon.stellar.org',
     passphrase: 'Public Global Stellar Network ; September 2015',
+    explorer: 'https://stellar.expert/explorer/public',
     usdcIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
     eurcIssuer: 'GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
   },
@@ -42,6 +44,27 @@ export function isValidAccount(address) {
   }
   const expected = out[33] | (out[34] << 8);
   return crc16(out.slice(0, 33)) === expected;
+}
+
+/** Check Horizon to see whether a valid account is funded on the selected network. */
+export async function checkAccount(
+  account,
+  network = 'testnet',
+  { fetch: fetchFn = globalThis.fetch, signal } = {},
+) {
+  if (!isValidAccount(account)) throw new Error('Invalid account address');
+  const net = NETWORKS[network];
+  if (!net) throw new Error(`Unknown network: ${network}`);
+
+  try {
+    const res = await fetchFn(`${net.horizon}/accounts/${account}`, { signal });
+    if (res.ok) return { status: 'funded' };
+    if (res.status === 404) return { status: 'unfunded' };
+    return { status: 'error', code: res.status };
+  } catch (error) {
+    if (error?.name === 'AbortError') return { status: 'aborted' };
+    return { status: 'error', error };
+  }
 }
 
 /** Amount string (up to 7 decimals) to BigInt stroops, avoiding float errors. */
@@ -130,7 +153,7 @@ export function parsePayment(record, account, network = 'testnet') {
     (code === 'USDC' && issuer === NETWORKS[network].usdcIssuer) ||
     (code === 'EURC' && issuer === NETWORKS[network].eurcIssuer);
 
-  return { id: record.id, amount, from, code, issuer, trusted, at: record.created_at };
+  return { id: record.id, amount, from, code, issuer, trusted, at: record.created_at, hash: record.transaction_hash };
 }
 
 /**
@@ -167,6 +190,7 @@ export function parsePayments(record, account, network = 'testnet') {
           type: 'payment',
           transaction_successful: record.transaction_successful,
           created_at: record.created_at,
+          transaction_hash: record.transaction_hash,
           to: account,
           from,
           amount: fromStroops(stroops),
@@ -179,4 +203,10 @@ export function parsePayments(record, account, network = 'testnet') {
       ),
     )
     .filter(Boolean);
+}
+
+/** Stellar Expert page for a transaction, or null if the hash is missing or malformed. */
+export function explorerUrl(hash, network) {
+  if (!/^[0-9a-f]{64}$/.test(hash ?? '')) return null;
+  return `${NETWORKS[network].explorer}/tx/${hash}`;
 }

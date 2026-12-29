@@ -35,3 +35,17 @@ export function explainAddress(address) {
   }
   return 'That address has a typing mistake. Copy it again from your wallet.';
 }
+
+/** Explains how to fund an address that is valid on Stellar but not yet on the ledger. */
+export function explainUnfunded(network = 'testnet') {
+  if (network === 'public') {
+    return (
+      'This mainnet account is not funded yet. ' +
+      'Send at least 1 XLM from another wallet or exchange to activate it, then try again.'
+    );
+  }
+  return (
+    'This testnet account is not funded yet. ' +
+    'Fund it with test XLM using Friendbot in Stellar Lab (lab.stellar.org), then try again.'
+  );
+}
