@@ -1,5 +1,5 @@
 import { NETWORKS, isValidAccount, checkAccount, parsePayments, toStroops, formatAmount, explorerUrl, buildPayUri } from './stellar.js';
-import { PHRASES, announcement, connectionAnnouncement } from './announce.js';
+import { PHRASES, announcement, connectionAnnouncement, sampleAnnouncement } from './announce.js';
 import { DROP_NOTICE_DELAY, DROP_ALERT_DELAY, createDropWatcher } from './connection.js';
 import { networkName, networkNotice } from './network.js';
 import { formatWhen } from './when.js';
@@ -316,4 +316,9 @@ $('form').addEventListener('submit', async (event) => {
 
   setStatus('connecting', 'Connecting…');
   openStream(account, network, minimum);
+});
+
+// Check the volume without waiting for a real payment. Nothing is added to the list.
+$('test-voice').addEventListener('click', () => {
+  speak(sampleAnnouncement($('lang').value));
 });
