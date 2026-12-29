@@ -1,6 +1,7 @@
 import { NETWORKS, isValidAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
 import { clearSecretKey, explainAddress } from './address.js';
+import { getNote, setNote } from './notes.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -23,6 +24,21 @@ function show(payment) {
     `${formatAmount(payment.amount)} ${asset} from ` +
     `${payment.from.slice(0, 4)}…${payment.from.slice(-4)} at ` +
     new Date(payment.at).toLocaleTimeString();
+  if (payment.id) {
+    const noteSpan = document.createElement('span');
+    const noteBtn = document.createElement('button');
+    noteBtn.type = 'button';
+    const renderNote = (text) => {
+      noteSpan.textContent = text ? ` — ${text}` : '';
+      noteBtn.textContent = text ? 'Edit note' : 'Add note';
+    };
+    renderNote(getNote(payment.id));
+    noteBtn.addEventListener('click', () => {
+      const next = window.prompt('Sale note (stored on this device only):', getNote(payment.id));
+      if (next !== null) renderNote(setNote(payment.id, next));
+    });
+    item.append(noteSpan, ' ', noteBtn);
+  }
   $('payments').prepend(item);
 }
 
