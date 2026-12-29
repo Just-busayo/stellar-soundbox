@@ -9,6 +9,7 @@ import { RATES, speechRate } from './rate.js';
 import { isReleased, toggleReleased } from './released.js';
 import { fetchMemo } from './memo.js';
 import { encodeQr, renderQrSvg } from './qr.js';
+import { muteButton } from './mute.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -17,6 +18,7 @@ let stream = null;
 let controller = null;
 let reopenTimer = null;
 let listeningOn = null;
+let muted = false;
 
 const dropNotice = createDropWatcher({
   delay: DROP_NOTICE_DELAY,
@@ -79,6 +81,19 @@ $('theme').addEventListener('click', () => {
   saveCurrentSettings();
 });
 
+function applyMute() {
+  const { text, pressed } = muteButton(muted);
+  $('mute').textContent = text;
+  $('mute').setAttribute('aria-pressed', pressed);
+}
+
+$('mute').addEventListener('click', () => {
+  muted = !muted;
+  // Stop anything being read out right now, too.
+  if (muted && 'speechSynthesis' in window) speechSynthesis.cancel();
+  applyMute();
+});
+
 /** `state` picks the colour and shape: stopped, connecting, listening or retrying. */
 function setStatus(state, text) {
   $('status').dataset.state = state;
@@ -93,6 +108,8 @@ function showNetwork() {
 }
 
 function speak(text) {
+  // Muted: payments are still listed, just not read aloud.
+  if (muted) return;
   if (!('speechSynthesis' in window)) return;
   const utterance = new SpeechSynthesisUtterance(text);
   // Slower speech is easier to catch in a noisy market.

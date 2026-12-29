@@ -77,6 +77,12 @@
       white-space: nowrap;
     }
 
+    #mute[aria-pressed="true"] {
+      border: 2px solid var(--bad);
+      color: var(--bad);
+      font-weight: bold;
+    }
+
     label {
       display: block;
       margin: .75rem 0;
@@ -208,6 +214,7 @@
     <button id="start" formnovalidate>Start listening</button>
   </form>
   <p id="status" role="status" data-state="stopped">Stopped</p>
+  <button id="mute" type="button" aria-pressed="false">Voice on. Tap to mute</button>
   <section id="request" aria-labelledby="request-heading">
     <h2 id="request-heading">Request payment</h2>
     <form id="qr-form">
