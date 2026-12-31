@@ -10,6 +10,7 @@ import { isReleased, toggleReleased } from './released.js';
 import { fetchMemo } from './memo.js';
 import { encodeQr, renderQrSvg } from './qr.js';
 import { muteButton } from './mute.js';
+import { speechWarning } from './speech.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -45,6 +46,12 @@ if (saved.lang) $('lang').value = saved.lang;
 if (saved.minimum !== undefined) $('minimum').value = saved.minimum;
 if (saved.rate) $('rate').value = saved.rate;
 showNetwork();
+
+const warning = speechWarning('speechSynthesis' in window);
+if (warning) {
+  $('speech-warning').textContent = warning;
+  $('speech-warning').hidden = false;
+}
 
 let theme = saved.theme;
 
