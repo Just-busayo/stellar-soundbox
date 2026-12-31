@@ -1,4 +1,4 @@
-import { NETWORKS, isValidAccount, checkAccount, parsePayments, toStroops, formatAmount, explorerUrl, buildPayUri } from './stellar.js';
+import { NETWORKS, isValidAccount, checkAccount, parsePayments, fetchOlderPayments, toStroops, formatAmount, explorerUrl, buildPayUri } from './stellar.js';
 import { PHRASES, announcement, connectionAnnouncement, sampleAnnouncement } from './announce.js';
 import { DROP_NOTICE_DELAY, DROP_ALERT_DELAY, createDropWatcher } from './connection.js';
 import { networkName, networkNotice } from './network.js';
@@ -19,6 +19,7 @@ let controller = null;
 let reopenTimer = null;
 let listeningOn = null;
 let muted = false;
+let olderCursor = '';
 
 const dropNotice = createDropWatcher({
   delay: DROP_NOTICE_DELAY,
@@ -117,7 +118,7 @@ function speak(text) {
   speechSynthesis.speak(utterance);
 }
 
-function show(payment, network) {
+function show(payment, network, { append = false } = {}) {
   const item = document.createElement('li');
   item.className = payment.trusted ? 'ok' : 'bad';
   const asset = payment.trusted ? payment.code : `${payment.code} (UNKNOWN TOKEN)`;
@@ -149,7 +150,9 @@ function show(payment, network) {
     link.textContent = 'View on Stellar Expert';
     item.append(' ', link);
   }
-  $('payments').prepend(item);
+  if (append) $('payments').append(item);
+  else $('payments').prepend(item);
+  return item;
 }
 
 async function showMemo(item, payment, network) {
@@ -193,6 +196,8 @@ setInterval(() => {
 // Clear a pasted secret key straight away, without waiting for Start.
 $('account').addEventListener('input', () => {
   $('qr-box').hidden = true;
+  olderCursor = '';
+  $('history-status').textContent = '';
   if (clearSecretKey($('account'), $('status'))) return;
   const account = $('account').value.trim();
   if (account === '' || isValidAccount(account)) saveCurrentSettings();
@@ -205,6 +210,8 @@ for (const id of ['network', 'lang', 'minimum', 'rate']) {
 
 $('network').addEventListener('change', () => {
   $('qr-box').hidden = true;
+  olderCursor = '';
+  $('history-status').textContent = '';
   showNetwork();
 });
 
@@ -321,4 +328,37 @@ $('form').addEventListener('submit', async (event) => {
 // Check the volume without waiting for a real payment. Nothing is added to the list.
 $('test-voice').addEventListener('click', () => {
   speak(sampleAnnouncement($('lang').value));
+});
+
+$('load-older').addEventListener('click', async () => {
+  if (clearSecretKey($('account'), $('history-status'))) return;
+  const account = $('account').value.trim();
+  const network = $('network').value;
+  if (!isValidAccount(account)) {
+    $('history-status').textContent = explainAddress(account);
+    return;
+  }
+  $('load-older').disabled = true;
+  $('history-status').textContent = 'Loading older payments…';
+  try {
+    const page = await fetchOlderPayments({ account, network, cursor: olderCursor });
+    let added = 0;
+    for (const payment of page.payments) {
+      if (seen.has(payment.id)) continue;
+      seen.add(payment.id);
+      const item = show(payment, network, { append: true });
+      showMemo(item, payment, network);
+      added += 1;
+    }
+    olderCursor = page.nextCursor ?? olderCursor;
+    $('history-status').textContent = page.hasMore
+      ? `Loaded ${added} older payment(s).`
+      : added > 0
+        ? `Loaded ${added} older payment(s). No older payments found.`
+        : 'No older payments found.';
+  } catch {
+    $('history-status').textContent = 'Could not load older payments from Horizon.';
+  } finally {
+    $('load-older').disabled = false;
+  }
 });
