@@ -71,6 +71,7 @@ Then open http://localhost:8000. On Windows, if `npm start` cannot find `python3
 ## Limits
 - This is early software. Confirm large payments in your own wallet too.
 - Only payments that arrive while the app is listening are announced.
+- Payment history and settings stay on your device in browser storage (`localStorage`); clearing browser data deletes them.
 - Voices depend on your device and browser.
 
 ## Contributing
