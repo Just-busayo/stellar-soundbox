@@ -10,6 +10,7 @@ import { isReleased, toggleReleased } from './released.js';
 import { fetchMemo } from './memo.js';
 import { encodeQr, renderQrSvg } from './qr.js';
 import { muteButton } from './mute.js';
+import { clearHistory, loadHistory, savePayment } from './history.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -191,11 +192,42 @@ setInterval(() => {
 }, 60_000);
 
 // Clear a pasted secret key straight away, without waiting for Start.
+function renderSavedHistory() {
+  const account = $('account').value.trim();
+  const network = $('network').value;
+  $('payments').replaceChildren();
+  seen.clear();
+  if (!isValidAccount(account)) return;
+  for (const payment of [...loadHistory(account, network)].reverse()) {
+    seen.add(payment.id);
+    show(payment, network);
+  }
+}
+
+renderSavedHistory();
+
+$('clear-history').addEventListener('click', () => {
+  const account = $('account').value.trim();
+  const network = $('network').value;
+  if (!isValidAccount(account)) {
+    $('status').textContent = explainAddress(account);
+    return;
+  }
+  if (!window.confirm(`Clear saved payment history for ${account.slice(0, 6)}… on ${networkName(network)}?`)) {
+    return;
+  }
+  clearHistory(account, network);
+  renderSavedHistory();
+});
+
 $('account').addEventListener('input', () => {
   $('qr-box').hidden = true;
   if (clearSecretKey($('account'), $('status'))) return;
   const account = $('account').value.trim();
-  if (account === '' || isValidAccount(account)) saveCurrentSettings();
+  if (account === '' || isValidAccount(account)) {
+    saveCurrentSettings();
+    renderSavedHistory();
+  }
 });
 
 for (const id of ['network', 'lang', 'minimum', 'rate']) {
@@ -206,6 +238,7 @@ for (const id of ['network', 'lang', 'minimum', 'rate']) {
 $('network').addEventListener('change', () => {
   $('qr-box').hidden = true;
   showNetwork();
+  renderSavedHistory();
 });
 
 $('qr-form').addEventListener('submit', (event) => {
@@ -262,6 +295,7 @@ function openStream(account, network, minimum, cursor = 'now') {
       seen.add(payment.id);
       // The minimum hides spam dust.
       if (toStroops(payment.amount) < minimum) continue;
+      savePayment(account, network, payment);
       show(payment, network);
       speak(announcement(payment, $('lang').value));
       // Not awaited: the alert never waits for the memo.
