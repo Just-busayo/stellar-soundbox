@@ -6,10 +6,12 @@
 
 A payment soundbox for traders, built on Stellar.
 
-[Live demo](https://just-busayo.github.io/stellar-soundbox/) · [How it works](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
+[Live demo](https://just-busayo.github.io/stellar-soundbox/) · [Trader guide](docs/TRADER_GUIDE.md) · [How it works](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
 [![CI](https://github.com/Just-busayo/stellar-soundbox/actions/workflows/ci.yml/badge.svg)](https://github.com/Just-busayo/stellar-soundbox/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+![Stellar Soundbox on Testnet](docs/screenshot.jpg)
 
 </div>
 
@@ -71,6 +73,7 @@ Then open http://localhost:8000. On Windows, if `npm start` cannot find `python3
 ## Limits
 - This is early software. Confirm large payments in your own wallet too.
 - Only payments that arrive while the app is listening are announced.
+- Payment history and settings stay on your device in browser storage (`localStorage`); clearing browser data deletes them.
 - Voices depend on your device and browser.
 
 ## Contributing
