@@ -134,6 +134,14 @@
     }
 
     /* Each state has its own shape and border as well as its own colour. */
+    #speech-warning {
+      padding: .6rem;
+      border: .15rem dashed var(--bad);
+      border-radius: .4rem;
+      color: var(--bad);
+      font-weight: bold;
+    }
+
     #status {
       --state: var(--state-idle);
       display: flex;
@@ -199,6 +207,7 @@
     <button id="theme" type="button">Dark mode</button>
   </div>
   <p>Hear payments as they land. No secret key needed.</p>
+  <p id="speech-warning" role="alert" hidden></p>
   <p id="network-banner" aria-live="polite" data-network="testnet">Testnet: practice money only. Do not release goods.</p>
   <form id="form">
     <label>Your public address <input id="account" placeholder="G..." autocomplete="off" required></label>
