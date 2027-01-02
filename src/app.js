@@ -10,6 +10,7 @@ import { isReleased, toggleReleased } from './released.js';
 import { fetchMemo } from './memo.js';
 import { encodeQr, renderQrSvg } from './qr.js';
 import { muteButton } from './mute.js';
+import { buildReceipt } from './receipt.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -138,6 +139,36 @@ function show(payment, network) {
     updateLabel(isReleased(payment.id));
     btn.addEventListener('click', () => updateLabel(toggleReleased(payment.id)));
     item.append(' ', btn);
+
+    const receiptBtn = document.createElement('button');
+    receiptBtn.type = 'button';
+    receiptBtn.textContent = 'Receipt';
+    receiptBtn.addEventListener('click', async () => {
+      const receipt = buildReceipt(payment, network);
+      if (!receipt) return;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: receipt.title,
+            text: receipt.text,
+            ...(receipt.link ? { url: receipt.link } : {}),
+          });
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+      }
+      const popup = window.open('', '_blank', 'width=420,height=480');
+      if (popup) {
+        const pre = popup.document.createElement('pre');
+        pre.textContent = receipt.text;
+        popup.document.body.append(pre);
+        popup.print();
+      } else {
+        window.print();
+      }
+    });
+    item.append(' ', receiptBtn);
   }
   const url = explorerUrl(payment.hash, network);
   if (url) {
