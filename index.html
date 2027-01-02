@@ -9,252 +9,144 @@
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #ffffff;
-      --fg: #111827;
-      --ok: #15803d;
-      --bad: #b91c1c;
-      --state-idle: #6b7280;
-      --state-listening: #15803d;
-      --state-retrying: #b45309;
+      --bg: #f3f6f4; --card: #ffffff; --fg: #10201a; --muted: #55645e; --line: #d6dfda;
+      --brand: #0f5c45; --brand-fg: #ffffff;
+      --ok: #15803d; --bad: #b91c1c;
+      --state-idle: #6b7280; --state-listening: #15803d; --state-retrying: #b45309;
     }
-
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #121212;
-        --fg: #f3f4f6;
-        --ok: #22c55e;
-        --bad: #f87171;
-        --state-idle: #9ca3af;
-        --state-listening: #22c55e;
-        --state-retrying: #fbbf24;
+        --bg: #0c1411; --card: #15201c; --fg: #eef5f1; --muted: #a3b5ad; --line: #2b3a34;
+        --brand: #34d399; --brand-fg: #052e21;
+        --ok: #22c55e; --bad: #f87171;
+        --state-idle: #9ca3af; --state-listening: #22c55e; --state-retrying: #fbbf24;
       }
     }
-
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #121212;
-      --fg: #f3f4f6;
-      --ok: #22c55e;
-      --bad: #f87171;
-      --state-idle: #9ca3af;
-      --state-listening: #22c55e;
-      --state-retrying: #fbbf24;
+      --bg: #0c1411; --card: #15201c; --fg: #eef5f1; --muted: #a3b5ad; --line: #2b3a34;
+      --brand: #34d399; --brand-fg: #052e21;
+      --ok: #22c55e; --bad: #f87171;
+      --state-idle: #9ca3af; --state-listening: #22c55e; --state-retrying: #fbbf24;
     }
+    :root[data-theme="light"] { color-scheme: light; }
 
-    :root[data-theme="light"] {
-      color-scheme: light;
-      --bg: #ffffff;
-      --fg: #111827;
-      --ok: #15803d;
-      --bad: #b91c1c;
-      --state-idle: #6b7280;
-      --state-listening: #15803d;
-      --state-retrying: #b45309;
-    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; background: var(--bg); color: var(--fg); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    h1 { font-size: 1.5rem; letter-spacing: -.02em; margin: 0; }
+    h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+    .tagline { color: var(--muted); margin: .25rem 0 1rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; margin: 1rem 0; box-shadow: 0 1px 3px rgb(0 0 0 / .06); }
+    label { display: block; margin: .75rem 0; font-size: .9rem; font-weight: 600; }
+    input, select, button { font: inherit; width: 100%; min-height: 2.75rem; padding: .55rem .75rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+    label input, label select { margin-top: .25rem; font-weight: 400; }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover:not(:disabled) { border-color: var(--brand); }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+    #start, #make-qr { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
+    #start { min-height: 3.5rem; font-size: 1.15rem; margin-top: .5rem; }
+    #theme { width: auto; white-space: nowrap; border-radius: 2rem; font-size: .85rem; }
+    #mute[aria-pressed="true"] { border: 2px solid var(--bad); color: var(--bad); }
+    summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
 
-    body {
-      font: 16px system-ui, sans-serif;
-      max-width: 32rem;
-      margin: 2rem auto;
-      padding: 0 1rem;
-      background: var(--bg);
-      color: var(--fg);
-    }
-
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: .75rem;
-    }
-
-    .top h1 {
-      margin: 0;
-    }
-
-    #theme {
-      width: auto;
-      white-space: nowrap;
-    }
-
-    #mute[aria-pressed="true"] {
-      border: 2px solid var(--bad);
-      color: var(--bad);
-      font-weight: bold;
-    }
-
-    label {
-      display: block;
-      margin: .75rem 0;
-    }
-
-    input,
-    select,
-    button {
-      font: inherit;
-      width: 100%;
-      box-sizing: border-box;
-      padding: .6rem;
-    }
-
-    li {
-      padding: .6rem;
-      margin: .5rem 0;
-      list-style: none;
-      overflow-wrap: anywhere;
-      border-left: .4rem solid var(--ok);
-    }
-
-    li.bad {
-      border-color: var(--bad);
-      color: var(--bad);
-      font-weight: bold;
-    }
-
-    ul {
-      padding: 0;
-    }
-
-    #network-banner {
-      padding: .75rem;
-      border: .15rem dashed currentColor;
-      border-radius: .4rem;
-      font-weight: bold;
-      text-align: center;
-    }
-
-    #network-banner[data-network="public"] {
-      background: #fde047;
-      border: .15rem solid #a16207;
-      color: #1c1917;
-    }
-
-    #network-banner[data-network="public"]::before {
-      content: "⚠ ";
-    }
+    #network-banner { padding: .6rem .75rem; border: 2px dashed var(--line); border-radius: .75rem; font-size: .9rem; font-weight: 600; text-align: center; }
+    #network-banner[data-network="public"] { background: #fde047; border: 2px solid #a16207; color: #1c1917; }
+    #network-banner[data-network="public"]::before { content: "⚠ "; }
+    #speech-warning { padding: .6rem; border: 2px dashed var(--bad); border-radius: .75rem; color: var(--bad); font-weight: bold; }
 
     /* Each state has its own shape and border as well as its own colour. */
-    #speech-warning {
-      padding: .6rem;
-      border: .15rem dashed var(--bad);
-      border-radius: .4rem;
-      color: var(--bad);
-      font-weight: bold;
-    }
+    #status { --state: var(--state-idle); display: flex; gap: .6rem; padding: .75rem; border: 2px solid var(--state); border-radius: .75rem; font-weight: bold; overflow-wrap: anywhere; }
+    #status::before { content: "■"; color: var(--state); }
+    #status[data-state="connecting"]::before { content: "○"; }
+    #status[data-state="listening"] { --state: var(--state-listening); border-left-width: .6rem; }
+    #status[data-state="listening"]::before { content: "●"; }
+    #status[data-state="retrying"] { --state: var(--state-retrying); border-style: dashed; }
+    #status[data-state="retrying"]::before { content: "▲"; }
 
-    #status {
-      --state: var(--state-idle);
-      display: flex;
-      gap: .6rem;
-      padding: .6rem;
-      border: .15rem solid var(--state);
-      border-radius: .4rem;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-    }
+    ul { padding: 0; margin: .75rem 0; }
+    ul:empty::after { content: "No payments yet."; display: block; text-align: center; color: var(--muted); padding: 1rem; border: 1px dashed var(--line); border-radius: .75rem; }
+    li { list-style: none; padding: .75rem; margin: .5rem 0; overflow-wrap: anywhere; border: 1px solid var(--line); border-left: .4rem solid var(--ok); border-radius: .6rem; font-weight: 600; }
+    li:first-child { font-size: 1.1rem; }
+    li.bad { border-color: var(--bad); color: var(--bad); font-weight: bold; }
+    li button { width: auto; min-height: 2.25rem; padding: .25rem .7rem; margin-top: .4rem; font-size: .85rem; }
+    li a { display: inline-block; margin-top: .4rem; font-size: .85rem; color: var(--brand); }
+    li div { font-size: .9rem; font-weight: 400; margin-top: .4rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .note, #history-status { color: var(--muted); font-size: .85rem; }
 
-    #status::before {
-      content: "■";
-      color: var(--state);
-    }
-
-    #status[data-state="connecting"]::before {
-      content: "○";
-    }
-
-    #status[data-state="listening"] {
-      --state: var(--state-listening);
-      border-left-width: .6rem;
-    }
-
-    #status[data-state="listening"]::before {
-      content: "●";
-    }
-
-    #status[data-state="retrying"] {
-      --state: var(--state-retrying);
-      border-style: dashed;
-    }
-
-    #status[data-state="retrying"]::before {
-      content: "▲";
-    }
-
-    #request {
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid currentColor;
-    }
-
-    #qr-code {
-      display: block;
-      width: 100%;
-      max-width: 16rem;
-      height: auto;
-      margin: 1rem auto;
-    }
-
-    #qr-summary {
-      text-align: center;
-      overflow-wrap: anywhere;
-    }
+    #qr-code { display: block; width: 100%; max-width: 16rem; height: auto; margin: 1rem auto; }
+    #qr-summary { text-align: center; overflow-wrap: anywhere; }
   </style>
 </head>
 
 <body>
-  <div class="top">
-    <h1>Stellar Soundbox</h1>
+  <header class="top">
+    <h1>🔊 Stellar Soundbox</h1>
     <button id="theme" type="button">Dark mode</button>
-  </div>
-  <p>Hear payments as they land. No secret key needed.</p>
+  </header>
+  <p class="tagline">Hear payments as they land. No secret key needed.</p>
   <p id="speech-warning" role="alert" hidden></p>
   <p id="network-banner" aria-live="polite" data-network="testnet">Testnet: practice money only. Do not release goods.</p>
-  <form id="form">
-    <label>Your public address <input id="account" placeholder="G..." autocomplete="off" required></label>
-    <label>Network
-      <select id="network">
-        <option value="testnet">Testnet (practice)</option>
-        <option value="public">Mainnet (real money)</option>
-      </select>
-    </label>
-    <label>Voice language <select id="lang"></select></label>
-    <button id="test-voice" type="button">Test voice</button>
-    <label>Ignore payments below <input id="minimum" inputmode="decimal" value="0.1"></label>
-    <label>Speech speed <select id="rate"></select></label>
-    <button id="start" formnovalidate>Start listening</button>
-  </form>
-  <p id="status" role="status" data-state="stopped">Stopped</p>
-  <button id="mute" type="button" aria-pressed="false">Voice on. Tap to mute</button>
-  <section id="request" aria-labelledby="request-heading">
-    <h2 id="request-heading">Request payment</h2>
-    <form id="qr-form">
-      <label>Amount <input id="pay-amount" inputmode="decimal" placeholder="10" autocomplete="off"></label>
-      <label>Asset
-        <select id="pay-asset">
-          <option value="XLM">XLM</option>
-          <option value="USDC">USDC</option>
-          <option value="EURC">EURC</option>
-        </select>
-      </label>
-      <button id="make-qr" type="submit">Show QR code</button>
-    </form>
-    <p id="qr-status" role="status"></p>
-    <div id="qr-box" hidden>
-      <svg id="qr-code" role="img" aria-label="Payment QR code"></svg>
-      <p id="qr-summary"></p>
-    </div>
-  </section>
-  <section id="history-section" aria-labelledby="history-heading">
-    <h2 id="history-heading">Payment history</h2>
-    <p id="history-storage-note">History is saved only on this device in your browser. Clearing browser data deletes it.</p>
-    <ul id="payments" aria-live="polite" aria-relevant="additions"></ul>
-  </section>
-  <div id="history-actions">
-    <button id="clear-history" type="button">Clear history</button>
-  </div>
-  <ul id="payments" aria-live="polite" aria-relevant="additions"></ul>
-  <button id="load-older" type="button">Load older payments</button>
-  <p id="history-status" role="status"></p>
+
+  <main>
+    <section class="card" aria-label="Listen for payments">
+      <form id="form">
+        <label>Your public address <input id="account" placeholder="G..." autocomplete="off" required></label>
+        <label>Network
+          <select id="network">
+            <option value="testnet">Testnet (practice)</option>
+            <option value="public">Mainnet (real money)</option>
+          </select>
+        </label>
+        <details>
+          <summary>Voice and alert settings</summary>
+          <label>Voice language <select id="lang"></select></label>
+          <label>Speech speed <select id="rate"></select></label>
+          <label>Ignore payments below <input id="minimum" inputmode="decimal" value="0.1"></label>
+          <button id="test-voice" type="button">Test voice</button>
+        </details>
+        <button id="start" formnovalidate>Start listening</button>
+      </form>
+      <p id="status" role="status" data-state="stopped">Stopped</p>
+      <button id="mute" type="button" aria-pressed="false">Voice on. Tap to mute</button>
+    </section>
+
+    <section class="card" id="history-section" aria-labelledby="history-heading">
+      <h2 id="history-heading">Payment history</h2>
+      <p class="note" id="history-storage-note">History is saved only on this device in your browser. Clearing browser data deletes it.</p>
+      <ul id="payments" aria-live="polite" aria-relevant="additions"></ul>
+      <div class="row">
+        <button id="load-older" type="button">Load older payments</button>
+        <button id="clear-history" type="button">Clear history</button>
+      </div>
+      <p id="history-status" role="status"></p>
+    </section>
+
+    <section class="card" id="request" aria-labelledby="request-heading">
+      <h2 id="request-heading">Request payment</h2>
+      <form id="qr-form">
+        <div class="row">
+          <label>Amount <input id="pay-amount" inputmode="decimal" placeholder="10" autocomplete="off"></label>
+          <label>Asset
+            <select id="pay-asset">
+              <option value="XLM">XLM</option>
+              <option value="USDC">USDC</option>
+              <option value="EURC">EURC</option>
+            </select>
+          </label>
+        </div>
+        <button id="make-qr" type="submit">Show QR code</button>
+      </form>
+      <p id="qr-status" role="status"></p>
+      <div id="qr-box" hidden>
+        <svg id="qr-code" role="img" aria-label="Payment QR code"></svg>
+        <p id="qr-summary"></p>
+      </div>
+    </section>
+  </main>
   <script type="module" src="./src/app.js"></script>
 </body>
 
