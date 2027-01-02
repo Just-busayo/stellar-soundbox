@@ -6,10 +6,12 @@
 
 A payment soundbox for traders, built on Stellar.
 
-[Live demo](https://just-busayo.github.io/stellar-soundbox/) · [How it works](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
+[Live demo](https://just-busayo.github.io/stellar-soundbox/) · [Trader guide](docs/TRADER_GUIDE.md) · [How it works](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
 [![CI](https://github.com/Just-busayo/stellar-soundbox/actions/workflows/ci.yml/badge.svg)](https://github.com/Just-busayo/stellar-soundbox/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+![Stellar Soundbox on Testnet](docs/screenshot.jpg)
 
 </div>
 
