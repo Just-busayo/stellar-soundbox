@@ -202,3 +202,32 @@ export function buildPayUri({ destination, amount, asset = 'XLM', network = 'tes
     .join('&');
   return `web+stellar:pay?${query}`;
 }
+
+/** Fetch a page of older payments from Horizon using descending cursor pagination. */
+export async function fetchOlderPayments({
+  account,
+  network = 'testnet',
+  cursor = '',
+  limit = 20,
+  fetch: fetchFn = globalThis.fetch,
+} = {}) {
+  if (!isValidAccount(account)) throw new Error('Invalid account address');
+  const net = NETWORKS[network];
+  if (!net) throw new Error(`Unknown network: ${network}`);
+
+  const params = new URLSearchParams({
+    order: 'desc',
+    limit: String(limit),
+  });
+  if (cursor) params.set('cursor', cursor);
+
+  const res = await fetchFn(`${net.horizon}/accounts/${account}/payments?${params}`);
+  if (!res.ok) throw new Error(`Horizon error: ${res.status}`);
+
+  const data = await res.json();
+  const records = Array.isArray(data?._embedded?.records) ? data._embedded.records : [];
+  const payments = records.flatMap((record) => parsePayments(record, account, network));
+  const nextCursor = records.length > 0 ? records[records.length - 1].paging_token ?? null : null;
+  const hasMore = records.length === limit && Boolean(nextCursor);
+  return { payments, nextCursor, hasMore };
+}
