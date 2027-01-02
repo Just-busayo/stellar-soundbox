@@ -19,6 +19,14 @@ export const PHRASES = {
     restored: () => 'Network don come back. I dey listen for payment again.',
     sample: () => 'Na test be dis. Money don enter. 25 lumens.',
   },
+  yo: {
+    label: 'Yorùbá',
+    paid: (amount, asset) => `Owó ti wọlé. ${amount} ${asset}.`,
+    warn: () => 'Ìkìlọ̀. A gba owó àjèjì. Má ṣe fi ọjà sílẹ̀.',
+    lost: () => 'Ìsopọ̀ ti já. A kò ní lè sọ ìfitọ́nilétí owó tuntun.',
+    restored: () => 'Ìsopọ̀ ti padà bọ̀. A ń tẹ́tí sí owó tó bá wọlé.',
+    sample: () => 'Àyẹ̀wò ni èyí. Owó ti wọlé. 25 lumens.',
+  },
 };
 
 export function announcement(payment, lang = 'en') {
